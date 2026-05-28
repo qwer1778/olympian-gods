@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奥林匹斯十二主神 | 古希腊神域</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'deep': '#080c24',
+          'midnight': '#0f1535',
+          'gold': '#c9a84c',
+          'gold-light': '#e8d38b',
+          'gold-dark': '#9a7628',
+          'purple-dark': '#1a0a2e',
+          'cream': '#f0ebe0',
+          'parchment': '#e0d5c0',
+        },
+        fontFamily: {
+          title: ['Cinzel', 'Georgia', 'serif'],
+          body: ['Cormorant Garamond', 'Georgia', 'STSong', 'SimSun', 'serif'],
+        },
+      }
+    }
+  }
+</script>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, 'STSong', 'SimSun', serif;
+    background: #080c24;
+    color: #f0ebe0;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===== Starfield Canvas ===== */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== Main Content ===== */
+  #main-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== Gold Text Effect ===== */
+  .gold-text {
+    color: #c9a84c;
+    text-shadow:
+      0 0 8px rgba(201, 168, 76, 0.5),
+      0 0 20px rgba(201, 168, 76, 0.25),
+      0 0 40px rgba(201, 168, 76, 0.12),
+      0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+  .gold-text-strong {
+    color: #e8d38b;
+    text-shadow:
+      0 0 6px rgba(201, 168, 76, 0.7),
+      0 0 16px rgba(201, 168, 76, 0.4),
+      0 0 32px rgba(201, 168, 76, 0.2),
+      0 2px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ===== Header ===== */
+  .header-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+  }
+  .header-subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+  }
+
+  /* ===== Decorative Divider ===== */
+  .gold-divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c9a84c, transparent);
+    margin: 0 auto;
+    position: relative;
+  }
+  .gold-divider::after {
+    content: '◆';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #c9a84c;
+    font-size: 10px;
+    background: #080c24;
+    padding: 0 12px;
+  }
+
+  /* ===== Navigation ===== */
+  .nav-link {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #908060;
+    cursor: pointer;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    color: #e8d38b;
+    text-shadow: 0 0 10px rgba(201, 168, 76, 0.4);
+  }
+
+  /* ===== Card Viewport ===== */
+  #card-viewport {
+    position: relative;
+    overflow: hidden;
+    height: 480px;
+    cursor: default;
+  }
+
+  /* ===== Hot Zone Visual Feedback ===== */
+  #card-viewport.scroll-left::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 33.33%; height: 100%;
+    background: linear-gradient(90deg, rgba(201,168,76,0.07) 0%, transparent 100%);
+    z-index: 19; pointer-events: none;
+  }
+  #card-viewport.scroll-right::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 33.33%; height: 100%;
+    background: linear-gradient(270deg, rgba(201,168,76,0.07) 0%, transparent 100%);
+    z-index: 19; pointer-events: none;
+  }
+
+  /* ===== Cards Wrapper ===== */
+  #cards-wrapper {
+    position: absolute;
+    top: 0; left: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 24px;
+    padding: 0 80px;
+    will-change: transform;
+  }
+
+  /* ===== Card Base ===== */
+  .god-card {
+    flex-shrink: 0;
+    width: 280px;
+    height: 400px;
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    transition:
+      filter 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    /* Dim default state */
+    filter: brightness(0.45) saturate(0.25);
+    transform: scale(0.92);
+    /* Card surface */
+    background:
+      linear-gradient(180deg, rgba(20, 24, 50, 0.95) 0%, rgba(15, 18, 35, 0.98) 100%);
+    border: 1px solid rgba(180, 150, 100, 0.2);
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+  }
+  /* Marble vein texture */
+  .god-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(100deg, transparent 35%, rgba(255,255,255,0.015) 35.5%, transparent 36%),
+      linear-gradient(80deg,  transparent 55%, rgba(255,255,255,0.01)  55.5%, transparent 56%),
+      linear-gradient(115deg, transparent 70%, rgba(200,170,120,0.02) 70.5%, transparent 71%),
+      linear-gradient(95deg,  transparent 20%, rgba(255,255,255,0.008) 20.5%, transparent 21%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Top gold accent line */
+  .god-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 20px; right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* ===== Highlighted Center Card ===== */
+  .god-card.highlighted {
+    filter: brightness(1.08) saturate(1.15);
+    transform: scale(1.06) translateY(-10px);
+    border-color: rgba(201, 168, 76, 0.55);
+    box-shadow:
+      0 0 35px rgba(201, 168, 76, 0.55),
+      0 0 70px rgba(201, 168, 76, 0.22),
+      0 0 100px rgba(201, 168, 76, 0.08),
+      0 15px 45px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    z-index: 10;
+  }
+  .god-card.highlighted::after {
+    background: linear-gradient(90deg, transparent, rgba(232,211,139,0.7), transparent);
+    height: 1.5px;
+  }
+
+  /* ===== Card Inner Content ===== */
+  .card-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .card-symbol {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.7;
+    transition: opacity 0.5s ease, text-shadow 0.5s ease;
+  }
+  .highlighted .card-symbol {
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(201,168,76,0.5);
+  }
+  .card-name-zh {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #d4b860;
+    margin-bottom: 4px;
+    transition: color 0.5s ease, text-shadow 0.5s ease;
+  }
+  .highlighted .card-name-zh {
+    color: #f0d890;
+    text-shadow: 0 0 12px rgba(201,168,76,0.6);
+  }
+  .card-name-en {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: #8a7a60;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    transition: color 0.5s ease;
+  }
+  .highlighted .card-name-en { color: #b8a070; }
+  .card-title-zh {
+    font-family: 'Cormorant Garamond', Georgia, 'STSong', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #a09078;
+    position: relative;
+    padding-top: 16px;
+    transition: color 0.5s ease;
+  }
+  .highlighted .card-title-zh { color: #d0c0a0; }
+  .card-title-zh::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 1px;
+    background: rgba(180, 150, 100, 0.3);
+    transition: background 0.5s ease, width 0.5s ease;
+  }
+  .highlighted .card-title-zh::before {
+    background: rgba(201, 168, 76, 0.6);
+    width: 60px;
+  }
+
+  /* ===== Introduction Section ===== */
+  .intro-section {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(8,12,36,0.6) 0%, rgba(15,21,53,0.9) 100%);
+    border-top: 1px solid rgba(180,150,100,0.15);
+    border-bottom: 1px solid rgba(180,150,100,0.15);
+  }
+
+  /* ===== Modal Overlay ===== */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  #modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #modal-content {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    margin-left: 120px;
+    max-height: 82vh;
+    transform: translateY(18px);
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  #modal-overlay.active #modal-content {
+    transform: translateY(0);
+  }
+  .modal-text-area {
+    flex: 0 0 580px;
+    padding-right: 30px;
+    padding-bottom: 40px;
+    overflow-y: auto;
+    max-height: 82vh;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 168, 76, 0.35) transparent;
+  }
+  .modal-text-area::-webkit-scrollbar { width: 4px; }
+  .modal-text-area::-webkit-scrollbar-track { background: transparent; }
+  .modal-text-area::-webkit-scrollbar-thumb {
+    background: rgba(201, 168, 76, 0.35);
+    border-radius: 2px;
+  }
+  .modal-text-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(201, 168, 76, 0.65);
+  }
+  .modal-name-zh {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #e8d38b;
+    margin-bottom: 4px;
+  }
+  .modal-name-en {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: #706040;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .modal-title-zh {
+    font-family: 'Cormorant Garamond', Georgia, 'STSong', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: #908060;
+    margin-bottom: 40px;
+  }
+  .modal-field-label {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #706040;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .modal-field-value {
+    font-family: 'Cormorant Garamond', Georgia, 'STSong', 'SimSun', serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: #c8c0b0;
+    margin-bottom: 32px;
+  }
+  .modal-divider {
+    width: 60px;
+    height: 1px;
+    background: rgba(201, 168, 76, 0.35);
+    margin: 4px 0 20px 0;
+  }
+  .modal-abstract {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .modal-abstract-lines {
+    width: 120px;
+    height: 300px;
+    position: relative;
+  }
+  .modal-abstract-lines::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 40px;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, transparent 0%, rgba(201,168,76,0.15) 20%, rgba(201,168,76,0.15) 80%, transparent 100%);
+  }
+  .modal-abstract-lines::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 80px;
+    width: 1px;
+    height: 60%;
+    background: linear-gradient(180deg, transparent 0%, rgba(201,168,76,0.08) 40%, rgba(201,168,76,0.08) 60%, transparent 100%);
+  }
+
+  /* ===== Close Button ===== */
+  #modal-close {
+    position: fixed;
+    top: 36px;
+    right: 48px;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 101;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  #modal-close:hover {
+    transform: rotate(90deg);
+    opacity: 0.7;
+  }
+  #modal-close::before,
+  #modal-close::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  #modal-close::before { transform: rotate(45deg); }
+  #modal-close::after  { transform: rotate(-45deg); }
+
+  /* ===== Footer ===== */
+  .site-footer {
+    border-top: 1px solid rgba(180, 150, 100, 0.12);
+  }
+
+  /* ===== Scroll Hint Indicators ===== */
+  .scroll-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+  }
+  .scroll-arrow-left  { left: 12px; }
+  .scroll-arrow-right { right: 12px; }
+  .scroll-arrow::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 10px; height: 10px;
+    border-left: 1.5px solid #c9a84c;
+    border-bottom: 1.5px solid #c9a84c;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .scroll-arrow-right::before {
+    transform: translate(-50%, -50%) rotate(-135deg);
+  }
+</style>
+</head>
+<body>
+
+<!-- Starfield Background -->
+<canvas id="starfield"></canvas>
+
+<!-- ===== Main Content ===== -->
+<main id="main-content">
+
+  <!-- Header -->
+  <header class="pt-16 pb-8 text-center">
+    <p class="header-subtitle text-sm tracking-[0.35em] text-[#706040] mb-3">MOUNT OLYMPUS · ANCIENT GREECE</p>
+    <h1 class="header-title text-6xl gold-text-strong mb-4">奥林匹斯十二主神</h1>
+    <div class="gold-divider my-6"></div>
+    <p class="text-base text-[#908060] tracking-[0.2em] font-light italic">众神居于奥林匹斯之巅，主宰天地万物之秩序</p>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="max-w-[1300px] mx-auto px-8 py-6 border-b border-[rgba(180,150,100,0.12)]">
+    <div class="flex flex-wrap justify-center gap-x-7 gap-y-3">
+      <span class="nav-link" data-god-index="0">宙斯</span>
+      <span class="nav-link" data-god-index="1">赫拉</span>
+      <span class="nav-link" data-god-index="2">波塞冬</span>
+      <span class="nav-link" data-god-index="3">雅典娜</span>
+      <span class="nav-link" data-god-index="4">阿波罗</span>
+      <span class="nav-link" data-god-index="5">阿尔忒弥斯</span>
+      <span class="nav-link" data-god-index="6">阿瑞斯</span>
+      <span class="nav-link" data-god-index="7">阿佛洛狄忒</span>
+      <span class="nav-link" data-god-index="8">赫尔墨斯</span>
+      <span class="nav-link" data-god-index="9">赫菲斯托斯</span>
+      <span class="nav-link" data-god-index="10">德墨忒尔</span>
+      <span class="nav-link" data-god-index="11">赫斯提亚</span>
+    </div>
+  </nav>
+
+  <!-- Cards Section -->
+  <section class="py-14">
+    <div class="max-w-[1400px] mx-auto">
+      <p class="text-center text-xs tracking-[0.25em] text-[#605840] uppercase mb-6">鼠标移至画面左 / 右三分之一区域浏览诸神 · 中间区域静止</p>
+      <div id="card-viewport">
+        <div class="scroll-arrow scroll-arrow-left"></div>
+        <div class="scroll-arrow scroll-arrow-right"></div>
+        <div id="cards-wrapper"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Introduction Section -->
+  <section class="intro-section py-20">
+    <div class="max-w-[900px] mx-auto px-8 text-center">
+      <h2 class="font-[Cinzel,Georgia,serif] text-3xl font-bold tracking-[0.12em] gold-text mb-8">远古神域</h2>
+      <p class="text-lg leading-[2] text-[#b0a898] font-light tracking-[0.03em] mb-6">
+        在远古的希腊，奥林匹斯山巅巍然矗立着十二位至高无上的神明。他们是泰坦神族的继承者，也是宇宙秩序的缔造者与守护者。
+        每一位主神执掌不同的领域，拥有独特的力量与性格，在无数神话传说中交织出波澜壮阔的史诗画卷。
+      </p>
+      <p class="text-lg leading-[2] text-[#b0a898] font-light tracking-[0.03em]">
+        从宙斯的雷霆权杖到雅典娜的睿智眼眸，从阿波罗的七弦琴鸣到阿佛洛狄忒的玫瑰芬芳——
+        十二主神的神话是人类对自然力量、人性本质与宇宙奥秘最古老而深邃的思考，至今依然闪耀着不朽的光辉。
+      </p>
+      <div class="gold-divider mt-12 mb-0"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer py-10 text-center">
+    <p class="text-xs tracking-[0.2em] text-[#605840] uppercase">Olympian Gods · The Twelve Olympians</p>
+    <p class="text-xs text-[#484030] mt-2">古希腊奥林匹斯十二主神介绍</p>
+  </footer>
+
+</main>
+
+<!-- ===== Modal ===== -->
+<div id="modal-overlay">
+  <button id="modal-close" aria-label="关闭"></button>
+  <div id="modal-content">
+    <div class="modal-text-area" id="modal-text-area">
+      <div class="modal-name-zh" id="modal-name-zh"></div>
+      <div class="modal-name-en" id="modal-name-en"></div>
+      <div class="modal-title-zh" id="modal-title-zh"></div>
+      <div class="modal-divider"></div>
+      <div>
+        <div class="modal-field-label">神职与管辖领域</div>
+        <div class="modal-field-value" id="modal-domain"></div>
+      </div>
+      <div>
+        <div class="modal-field-label">象征物</div>
+        <div class="modal-field-value" id="modal-symbols"></div>
+      </div>
+      <div>
+        <div class="modal-field-label">性格特征</div>
+        <div class="modal-field-value" id="modal-personality"></div>
+      </div>
+      <div>
+        <div class="modal-field-label">经典神话故事</div>
+        <div class="modal-field-value" id="modal-story"></div>
+      </div>
+    </div>
+    <div class="modal-abstract">
+      <div class="modal-abstract-lines"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+(function() {
+  'use strict';
+
+  /* ===========================================================
+   *  GOD DATA - 12 Olympians with complete mythology content
+   * =========================================================== */
+  const godsData = [
+    {
+      nameZh: '宙斯', nameEn: 'Zeus', title: '众神之王',
+      symbol: '⚡',
+      domain: '众神之王，奥林匹斯之主，掌管天空、雷电、律法与秩序，维护宇宙平衡。',
+      symbols: '雷霆权杖、雄鹰、橡树、神盾埃癸斯。',
+      personality: '威严庄重，公正无私，但也有多情善变的一面，常在神与人之间周旋。',
+      story: '宙斯是第二代泰坦神克洛诺斯与瑞亚之子。克洛诺斯因惧怕被子女推翻，吞下了所有新生儿。瑞亚以襁褓裹石欺骗丈夫，救下宙斯并藏于克里特岛山洞。宙斯成年后，以智谋令克洛诺斯吐出所有兄弟姐妹，率领众神与泰坦族征战十年，最终击败泰坦神族，成为宇宙之主宰，在奥林匹斯山巅建立新的神系秩序。'
+    },
+    {
+      nameZh: '赫拉', nameEn: 'Hera', title: '天后',
+      symbol: '👑',
+      domain: '天后，奥林匹斯王后，掌管婚姻、家庭、生育与女性，守护合法婚姻的神圣性。',
+      symbols: '孔雀、石榴、金冠、百合花。',
+      personality: '高贵端庄，威严不可侵犯，善妒且记仇，对宙斯的情人与私生子常施报复。',
+      story: '赫拉是克洛诺斯与瑞亚之女，宙斯的姐姐与正妻。宙斯化为一只受伤的杜鹃鸟博得她的同情，随后显露真身求爱。婚礼盛大隆重，众神皆来朝贺。婚后宙斯四处留情，赫拉则以智慧与手段捍卫婚姻尊严。她曾参与金苹果之争，间接引发了特洛伊战争，亦曾迫害赫拉克勒斯，最终在其完成十二功绩后与之和解。'
+    },
+    {
+      nameZh: '波塞冬', nameEn: 'Poseidon', title: '海神',
+      symbol: '🔱',
+      domain: '海洋主宰，掌管海洋、河流、地震与马匹，统治广袤水域，握有三叉神戟。',
+      symbols: '三叉戟、海豚、战马、公牛。',
+      personality: '性情暴烈易怒，野心勃勃，心怀不甘屈居宙斯之下，兼具威严与狂野之气。',
+      story: '波塞冬是克洛诺斯与瑞亚之子，宙斯的兄长。泰坦之战后三兄弟分治宇宙：宙斯掌天、哈迪斯掌冥界、波塞冬掌海洋。他曾与雅典娜争夺雅典城的守护权，以三叉戟击碎岩石涌出盐水泉，雅典娜则赐予橄榄树，最终雅典人选择了后者。波塞冬一怒之下以洪水淹没阿提卡平原。特洛伊战争中，他因拉俄墨冬王的背信而派遣海怪惩罚特洛伊城。'
+    },
+    {
+      nameZh: '雅典娜', nameEn: 'Athena', title: '智慧女神',
+      symbol: '🦉',
+      domain: '智慧女神、战争策略之神，掌管智慧、战术、工艺、纺织与城邦文明。',
+      symbols: '猫头鹰、橄榄树、神盾埃癸斯、长矛、头盔。',
+      personality: '睿智冷静，公正理性，深谋远虑，不尚蛮力而重智谋，颇受诸神敬重。',
+      story: '雅典娜从宙斯头颅中全副武装跃出，出生便已是成年女神。她是雅典城的守护神，在与波塞冬的竞争中献出橄榄树赢得民心。她曾指导珀尔修斯斩杀美杜莎，协助赫拉克勒斯完成十二功绩，在特洛伊战争中支持希腊联军。她还赐予人类纺织技艺，创造了世界上第一支笛子。她对阿拉克涅的傲慢施以惩罚，将其变为蜘蛛，以示人类应对神明心存敬畏。'
+    },
+    {
+      nameZh: '阿波罗', nameEn: 'Apollo', title: '光明之神',
+      symbol: '☀️',
+      domain: '光明之神，掌管光明、音乐、诗歌、预言、医药与射术，缪斯女神之领袖。',
+      symbols: '里拉琴、月桂花环、金弓银箭、太阳战车。',
+      personality: '优雅多才，光芒万丈，但亦有冷酷决绝的一面，对冒犯者绝不轻饶。',
+      story: '阿波罗是宙斯与勒托之子，阿尔忒弥斯的孪生弟弟。赫拉出于嫉妒派巨蛇皮同追杀勒托，阿波罗出生仅四日便以金箭射杀皮同为母报仇。他在德尔斐建立神谕所，传达宙斯的旨意，成为全希腊最受尊崇的先知圣地。他精通音律，曾与牧神潘进行音乐比赛。其爱情也充满悲剧——追求达芙妮时，后者宁愿化作月桂树也不愿接受，阿波罗遂以月桂枝编冠永志纪念。'
+    },
+    {
+      nameZh: '阿尔忒弥斯', nameEn: 'Artemis', title: '狩猎女神',
+      symbol: '🏹',
+      domain: '狩猎女神、月神，掌管狩猎、荒野、野生动物、贞洁与月亮，守护少女与产妇。',
+      symbols: '银弓金箭、牝鹿、新月冠、柏树。',
+      personality: '独立自由，守护纯真，贞洁坚定，对侵犯其领域者冷酷无情。',
+      story: '阿尔忒弥斯是宙斯与勒托之女，阿波罗的孪生姐姐，出生后即助母亲诞下弟弟。她向宙斯请求永保贞洁，终身不嫁，率领宁芙仙女在山林间自由狩猎。任何胆敢冒犯她的人皆遭严惩——猎人阿克泰翁无意窥见她沐浴，被变为雄鹿并被自己的猎犬撕碎。她亦是妇女分娩的守护神，以银弓守护每一个新生命的降临，在月光下巡游于山林荒野之间。'
+    },
+    {
+      nameZh: '阿瑞斯', nameEn: 'Ares', title: '战神',
+      symbol: '⚔️',
+      domain: '战神，掌管战争、战斗、暴力与勇气，代表战争中血腥厮杀与原始力量。',
+      symbols: '铜矛、头盔、战车、野猪、秃鹫。',
+      personality: '好战冲动，勇猛无畏，性情暴躁易怒，缺乏谋略，在诸神中不受欢迎。',
+      story: '阿瑞斯是宙斯与赫拉之子，代表战争中狂暴与血腥的一面。他常与雅典娜形成鲜明对比——前者崇尚蛮力厮杀，后者代表谋略战术。他与阿佛洛狄忒私通，被赫菲斯托斯以金网当场捕获，成为众神笑柄。特洛伊战争中他站在特洛伊一方，被狄俄墨得斯在雅典娜指引下刺伤，发出震天惨叫逃回奥林匹斯。宙斯曾痛斥他为"诸神中最可恨的一个"。'
+    },
+    {
+      nameZh: '阿佛洛狄忒', nameEn: 'Aphrodite', title: '爱与美之神',
+      symbol: '🌹',
+      domain: '爱与美之神，掌管爱情、美丽、欲望与生育，拥有令万物倾心的无尽魅力。',
+      symbols: '玫瑰、鸽子、贝壳、金腰带、桃金娘。',
+      personality: '魅力无限，情感炽烈，时而温柔慈悲，时而任性善妒，善于操控情感。',
+      story: '阿佛洛狄忒从海中泡沫诞生，海浪将她送至塞浦路斯岛。她美艳绝伦，众神皆为之心动。宙斯为免争端，将她许配给跛足的火神赫菲斯托斯，但她却与战神阿瑞斯相爱，生下小爱神厄洛斯。她参与了帕里斯的金苹果裁决，许诺将世间最美的女子许配给他，由此引发了特洛伊战争。她曾爱上凡人美少年阿多尼斯，后者被野猪杀死后，阿佛洛狄忒悲痛欲绝，将其鲜血化为银莲花。'
+    },
+    {
+      nameZh: '赫尔墨斯', nameEn: 'Hermes', title: '神使',
+      symbol: '🪄',
+      domain: '神使，掌管商业、旅行、交流、诡计、畜牧与偷盗，众神的信使与引魂者。',
+      symbols: '双蛇杖、带翼飞鞋、翼帽、盘蛇杖。',
+      personality: '机智敏捷，狡黠善辩，口才出众，亦正亦邪，最具人间烟火气息。',
+      story: '赫尔墨斯是宙斯与迈亚之子，出生当日便溜出摇篮，偷走阿波罗的牛群，并以龟壳制成第一把里拉琴送给阿波罗以化解矛盾，令阿波罗转怒为喜。宙斯欣赏其机敏，任命他为神使。他脚穿飞鞋穿梭于天地冥三界之间，传达神谕、引渡亡魂。他是旅人、商人与盗贼的共同守护神，亦发明了字母、天文学与度量衡，为人类文明作出了卓越贡献。'
+    },
+    {
+      nameZh: '赫菲斯托斯', nameEn: 'Hephaestus', title: '火神与锻造之神',
+      symbol: '🔥',
+      domain: '火神与锻造之神，掌管火焰、锻造、冶金、雕刻与工艺，众神的能工巧匠。',
+      symbols: '铁锤、铁砧、火山、熔炉。',
+      personality: '勤劳朴实，善良温和，虽身体残疾但意志坚韧，以超凡技艺赢得尊严。',
+      story: '赫菲斯托斯是赫拉独自所生，因天生跛足被母亲从奥林匹斯抛下，落入海中为海洋女神所救。他在海底洞穴中精研锻造技艺，学成后以一张精巧无比的金色宝座回赠赫拉——赫拉坐上后便被机关锁住，众神束手无策，最终由他亲自解开，以此证明自身价值。他为众神打造了无数神器：宙斯的雷霆权杖、阿喀琉斯的铠甲、赫利俄斯的太阳战车，无不巧夺天工。'
+    },
+    {
+      nameZh: '德墨忒尔', nameEn: 'Demeter', title: '农业女神',
+      symbol: '🌾',
+      domain: '农业女神，掌管农业、丰收、谷物与大地肥力，赐予人类耕种之术。',
+      symbols: '麦穗、火炬、丰饶角、罂粟花。',
+      personality: '慈爱温柔，母性光辉照人，但失去女儿时的悲恸足以令万物枯萎。',
+      story: '德墨忒尔是克洛诺斯与瑞亚之女，掌管大地丰收。其爱女珀耳塞福涅被冥王哈迪斯掳至冥界为后，德墨忒尔悲痛欲绝，寻遍天地九日九夜，最终使大地陷入寒冬、万物凋零。宙斯命哈迪斯放人，但珀耳塞福涅已食六颗石榴籽，每年须有六个月留在冥界。这便是四季由来的神话——女儿归来时春暖花开，女儿离去时万物萧瑟，诠释了生命与死亡的永恒循环。'
+    },
+    {
+      nameZh: '赫斯提亚', nameEn: 'Hestia', title: '灶神',
+      symbol: '🏛️',
+      domain: '灶神，掌管灶火、家庭、圣火与城邦公灶，家庭的守护者与和平的象征。',
+      symbols: '圣火、圆炉、面纱、花环。',
+      personality: '温柔谦和，宁静内敛，不争不妒，是奥林匹斯众神中最平和纯善的存在。',
+      story: '赫斯提亚是克洛诺斯与瑞亚的长女，宙斯、波塞冬与赫拉的长姐。波塞冬与阿波罗皆曾向她求婚，但她立誓永守贞洁，终身守护圣火。宙斯感其高洁，命每座城邦的中心皆为她设立公灶，永燃不息。定居海外的殖民者必从母邦公灶取火种前往新地，象征血脉与文明的延续。赫斯提亚虽少现于神话故事中，但家家户户每日向她祭拜，她是民间信仰中最为亲近的神明。'
+    }
+  ];
+
+  /* ===========================================================
+   *  DOM REFERENCES
+   * =========================================================== */
+  const starCanvas   = document.getElementById('starfield');
+  const starCtx      = starCanvas.getContext('2d');
+  const cardsWrapper = document.getElementById('cards-wrapper');
+  const cardViewport = document.getElementById('card-viewport');
+  const modalOverlay = document.getElementById('modal-overlay');
+  const modalClose   = document.getElementById('modal-close');
+
+  /* ===========================================================
+   *  STARFIELD - animated twinkling stars
+   * =========================================================== */
+  const stars = [];
+  const STAR_COUNT = 220;
+
+  function initStarfield() {
+    starCanvas.width  = window.innerWidth;
+    starCanvas.height = window.innerHeight;
+    stars.length = 0;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.8 + 0.3,
+        baseAlpha: Math.random() * 0.55 + 0.15,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.012 + 0.004,
+      });
+    }
+  }
+
+  function drawStars() {
+    starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+    const now = performance.now() * 0.001;
+    for (const s of stars) {
+      s.alpha = s.baseAlpha + Math.sin(now * s.speed * 2.5 + s.phase) * 0.15;
+      s.alpha = Math.max(0.05, Math.min(0.7, s.alpha));
+      starCtx.beginPath();
+      starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      starCtx.fillStyle = `rgba(220,215,200,${s.alpha})`;
+      starCtx.fill();
+      if (s.r > 1.2 && s.baseAlpha > 0.4) {
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r * 2.5, 0, Math.PI * 2);
+        starCtx.fillStyle = `rgba(200,180,140,${s.alpha * 0.12})`;
+        starCtx.fill();
+      }
+    }
+  }
+
+  /* ===========================================================
+   *  CARDS: BUILD, SCROLL & HIGHLIGHT (infinite loop)
+   * =========================================================== */
+  const CARD_WIDTH   = 280;
+  const CARD_GAP     = 24;
+  const CARD_STEP    = CARD_WIDTH + CARD_GAP;
+  const TOTAL_GODS   = 12;
+  const TOTAL_COPIES = 3;
+  const TOTAL_CARDS  = TOTAL_GODS * TOTAL_COPIES;       // 36
+  const SET_WIDTH    = TOTAL_GODS * CARD_STEP;           // 3648px per set
+  const SCROLL_SPEED = 7; // px per frame (~420px/s)
+
+  let scrollOffset      = SET_WIDTH;  // start viewing middle set
+  let scrollDirection   = 0;          // -1=left, 0=stop, 1=right
+  let highlightedDomIdx = -1;
+  let cardElements      = [];
+  let isModalOpen       = false;
+
+  function buildCards() {
+    cardsWrapper.innerHTML = '';
+    cardElements = [];
+    for (var copy = 0; copy < TOTAL_COPIES; copy++) {
+      for (var gi = 0; gi < TOTAL_GODS; gi++) {
+        var god = godsData[gi];
+        var card = document.createElement('div');
+        card.className = 'god-card';
+        card.setAttribute('data-god', gi);
+        card.innerHTML =
+          '<div class="card-inner">' +
+            '<div class="card-symbol">' + god.symbol + '</div>' +
+            '<div class="card-name-zh">' + god.nameZh + '</div>' +
+            '<div class="card-name-en">' + god.nameEn + '</div>' +
+            '<div class="card-title-zh">' + god.title + '</div>' +
+          '</div>';
+        (function(domIdx, godIdx) {
+          card.addEventListener('click', function() {
+            if (domIdx === highlightedDomIdx) openModal(godIdx);
+          });
+        })(cardElements.length, gi);
+        cardsWrapper.appendChild(card);
+        cardElements.push(card);
+      }
+    }
+  }
+
+  function updateCardsTransform() {
+    cardsWrapper.style.transform = 'translateX(' + (-scrollOffset) + 'px)';
+  }
+
+  function findCenterInfo() {
+    var vpCenter = cardViewport.clientWidth / 2;
+    var bestDomIdx = 0;
+    var bestDist   = Infinity;
+    for (var i = 0; i < TOTAL_CARDS; i++) {
+      var cardCenter = 80 + CARD_STEP * i + CARD_WIDTH / 2 - scrollOffset;
+      var dist = Math.abs(cardCenter - vpCenter);
+      if (dist < bestDist) { bestDist = dist; bestDomIdx = i; }
+    }
+    return { domIdx: bestDomIdx, godIdx: bestDomIdx % TOTAL_GODS };
+  }
+
+  function updateHighlight() {
+    var info = findCenterInfo();
+    if (info.domIdx !== highlightedDomIdx) {
+      if (highlightedDomIdx >= 0 && cardElements[highlightedDomIdx]) {
+        cardElements[highlightedDomIdx].classList.remove('highlighted');
+      }
+      highlightedDomIdx = info.domIdx;
+      if (cardElements[highlightedDomIdx]) {
+        cardElements[highlightedDomIdx].classList.add('highlighted');
+      }
+    }
+  }
+
+  /* ===========================================================
+   *  MAIN ANIMATION LOOP (with seamless wrap-around)
+   * =========================================================== */
+  function animate() {
+    if (scrollDirection !== 0 && !isModalOpen) {
+      scrollOffset += scrollDirection * SCROLL_SPEED;
+
+      // Seamless wrap: jump by SET_WIDTH when crossing boundaries
+      // Lower bound: don't scroll into the first half of set 0
+      if (scrollOffset < SET_WIDTH - CARD_STEP * 2) {
+        scrollOffset += SET_WIDTH;
+      }
+      // Upper bound: don't scroll into the last half of set 2
+      if (scrollOffset > SET_WIDTH * 2 + CARD_STEP * 2) {
+        scrollOffset -= SET_WIDTH;
+      }
+
+      updateCardsTransform();
+      updateHighlight();
+    }
+    drawStars();
+    requestAnimationFrame(animate);
+  }
+
+  /* ===========================================================
+   *  HOT ZONES — mousemove on viewport (1/3–1/3–1/3 split)
+   * =========================================================== */
+  cardViewport.addEventListener('mousemove', function(e) {
+    if (isModalOpen) return;
+    var rect = cardViewport.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var third = rect.width / 3;
+    if (x < third) {
+      scrollDirection = -1;
+      cardViewport.classList.add('scroll-left');
+      cardViewport.classList.remove('scroll-right');
+    } else if (x > third * 2) {
+      scrollDirection = 1;
+      cardViewport.classList.add('scroll-right');
+      cardViewport.classList.remove('scroll-left');
+    } else {
+      scrollDirection = 0;
+      cardViewport.classList.remove('scroll-left', 'scroll-right');
+    }
+  });
+  cardViewport.addEventListener('mouseleave', function() {
+    scrollDirection = 0;
+    cardViewport.classList.remove('scroll-left', 'scroll-right');
+  });
+
+  /* ===========================================================
+   *  MODAL
+   * =========================================================== */
+  function openModal(index) {
+    if (isModalOpen) return;
+    isModalOpen = true;
+    scrollDirection = 0;
+    cardViewport.classList.remove('scroll-left', 'scroll-right');
+    var god = godsData[index];
+    document.getElementById('modal-name-zh').textContent      = god.nameZh;
+    document.getElementById('modal-name-en').textContent      = god.nameEn;
+    document.getElementById('modal-title-zh').textContent     = god.title;
+    document.getElementById('modal-domain').textContent      = god.domain;
+    document.getElementById('modal-symbols').textContent     = god.symbols;
+    document.getElementById('modal-personality').textContent = god.personality;
+    document.getElementById('modal-story').textContent       = god.story;
+    document.getElementById('modal-text-area').scrollTop     = 0;
+    modalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    if (!isModalOpen) return;
+    isModalOpen = false;
+    modalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  /* ===========================================================
+   *  KEYBOARD CONTROLS
+   * =========================================================== */
+  document.addEventListener('keydown', function(e) {
+    if (isModalOpen) {
+      if (e.key === 'Escape') closeModal();
+      return;
+    }
+    if (e.key === 'ArrowLeft')  scrollDirection = -1;
+    if (e.key === 'ArrowRight') scrollDirection = 1;
+  });
+  document.addEventListener('keyup', function(e) {
+    if (isModalOpen) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      scrollDirection = 0;
+    }
+  });
+
+  /* ===========================================================
+   *  NAVIGATION — click nav to center that god (infinite-aware)
+   * =========================================================== */
+  var navLinks = document.querySelectorAll('.nav-link');
+  for (var n = 0; n < navLinks.length; n++) {
+    navLinks[n].addEventListener('click', function() {
+      if (isModalOpen) return;
+      scrollToCard(parseInt(this.getAttribute('data-god-index'), 10));
+    });
+  }
+
+  function scrollToCard(godIdx) {
+    // Find the copy closest to current scrollOffset
+    var vpWidth = cardViewport.clientWidth;
+    var offsets = [];
+    for (var copy = 0; copy < TOTAL_COPIES; copy++) {
+      var domIdx = copy * TOTAL_GODS + godIdx;
+      var cardCenter = 80 + CARD_STEP * domIdx + CARD_WIDTH / 2;
+      offsets.push(cardCenter - vpWidth / 2);
+    }
+    // Pick the offset closest to current scrollOffset
+    var bestOffset = offsets[0];
+    var bestDiff   = Math.abs(scrollOffset - bestOffset);
+    for (var k = 1; k < offsets.length; k++) {
+      var diff = Math.abs(scrollOffset - offsets[k]);
+      if (diff < bestDiff) { bestDiff = diff; bestOffset = offsets[k]; }
+    }
+
+    var startOffset = scrollOffset;
+    var startTime   = performance.now();
+    var duration    = 500;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animStep(now) {
+      var elapsed = now - startTime;
+      var progress = Math.min(1, elapsed / duration);
+      scrollOffset = startOffset + (bestOffset - startOffset) * easeInOutCubic(progress);
+      updateCardsTransform();
+      updateHighlight();
+      if (progress < 1) requestAnimationFrame(animStep);
+    }
+    requestAnimationFrame(animStep);
+  }
+
+  /* ===========================================================
+   *  RESIZE
+   * =========================================================== */
+  window.addEventListener('resize', function() {
+    starCanvas.width  = window.innerWidth;
+    starCanvas.height = window.innerHeight;
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].x = Math.random() * starCanvas.width;
+      stars[i].y = Math.random() * starCanvas.height;
+    }
+    // Clamp offset within a reasonable range after resize
+    if (scrollOffset < SET_WIDTH - CARD_STEP * 3) scrollOffset += SET_WIDTH;
+    if (scrollOffset > SET_WIDTH * 2 + CARD_STEP * 3) scrollOffset -= SET_WIDTH;
+    updateCardsTransform();
+    updateHighlight();
+  });
+
+  /* ===========================================================
+   *  INIT
+   * =========================================================== */
+  initStarfield();
+  buildCards();
+  updateCardsTransform();
+  updateHighlight();
+  requestAnimationFrame(animate);
+
+})();
+</script>
+
+</body>
+</html>
